@@ -5,7 +5,7 @@ class Example{
 	public static String [] customerNameArray = {"malith","charitha","dammi"};
 	public static int [] orderQtyArray = {5,2,4 };
 	public static int [] orderStatusArray = {0,2,1};
-	public static int [] orderValueArray = {2500,1000,2000};
+	public static double [] orderValueArray = {2500,1000,2000};
 	
 	public static final int preparing = 0;
 	public static final int delivered = 1;
@@ -13,6 +13,205 @@ class Example{
 	
 	public static final int burgerPrice = 500;
 	
+	public static void searchCustomer(){
+		Scanner input = new Scanner(System.in);
+	L1:do
+		{
+			clearConsole();
+			System.out.println("----------------------------------------");
+			System.out.println("|        Search Customer Details       |");
+			System.out.println("----------------------------------------");
+			System.out.println("");
+			
+		
+				System.out.print("Enter customer id - ");
+				String custId = input.next();
+				
+				
+				
+					if (isValidCustomerId(custId) && isCustomerExist(custId))
+					{
+						for (int i = 0; i < customerIdArray.length; i++)
+						{
+							if (custId.equals(customerIdArray[i]))
+							{
+								System.out.print("");
+								System.out.println("Customer Id :"+customerIdArray[i]);
+								System.out.println("Name :"+customerNameArray[i]);
+								System.out.println("");
+								
+								System.out.println("Customer Order Details");
+								System.out.println("=======================");
+								System.out.println("");
+								
+								System.out.println("----------------------------------");
+								System.out.printf("%-10s %-10s %-10s\n", "Order Id", "Quantity", "Total Value");
+								System.out.println("----------------------------------");
+								
+								for (int j = 0; j < orderIdArray.length; j++)
+								{
+									if(custId.equals(customerIdArray[j])){
+																				
+										System.out.printf("%-10s %-10d %-10.2f\n",orderIdArray[j], orderQtyArray[j],(orderValueArray[j]  ));
+										System.out.println("----------------------------------");
+										
+										
+										}
+								}
+								
+								break;
+							}
+						}
+						
+					}else{
+						System.out.print("");
+						System.out.println("This customer id is not added yet..........");
+						}
+			L2:do
+				{
+					System.out.println("");
+					System.out.print("Do you want to search another customer details (Y/N): ");
+					char op = input.next().charAt(0);
+					
+					if (op == 'Y' || op == 'y')
+					{
+						continue L1;
+					}else if(op == 'N' || op == 'n'){
+						break L1;
+						}else{
+							System.out.println("Invalid option/Try again....");
+							continue L2;
+							}
+					
+				} while (true);
+	
+		} while (true);
+
+		}
+	public static void searchBestCustomer(){
+		Scanner input = new Scanner(System.in);
+	L1:do
+		{
+		clearConsole();
+		System.out.println("----------------------------------------------");
+		System.out.println("|           Search Best Customer             |");
+		System.out.println("----------------------------------------------");
+		System.out.println("");
+		
+		
+		//duplicate cutId remove
+		String [] duplicateCustIdRemoveArray = new String  [0];
+		
+		for (int i = 0; i < customerIdArray.length; i++)
+		{
+			if (!search(duplicateCustIdRemoveArray,customerIdArray[i]))
+			{
+				String [] tempCustIdArray = new String[duplicateCustIdRemoveArray.length+1]; 
+				
+				for (int j = 0; j < duplicateCustIdRemoveArray.length; j++)
+				{
+					tempCustIdArray[j] = duplicateCustIdRemoveArray[j];
+				}
+				tempCustIdArray[tempCustIdArray.length-1] = customerIdArray[i];
+				duplicateCustIdRemoveArray = tempCustIdArray;
+				
+			}
+		}
+		//duplicate customer name remove
+		
+		String [] duplicateNameRemoveArray = new String  [0];
+		
+		for (int i = 0; i < customerNameArray.length; i++)
+		{
+			if (!search(duplicateNameRemoveArray,customerNameArray[i]))
+			{
+				String [] tempNameArray = new String[duplicateNameRemoveArray.length+1]; 
+				
+				for (int j = 0; j < duplicateNameRemoveArray.length; j++)
+				{
+					tempNameArray[j] = duplicateNameRemoveArray[j];
+				}
+				tempNameArray[tempNameArray.length-1] = customerNameArray[i];
+				duplicateNameRemoveArray = tempNameArray;
+				
+			}
+		}
+		
+		//total Amount 
+		double [] totalAmountArray = new double [duplicateCustIdRemoveArray.length]; 
+		
+		for (int i = 0; i < duplicateCustIdRemoveArray.length; i++)
+		{
+			int total = 0;
+			for (int j = 0; j < customerIdArray.length; j++)
+			{
+				if (customerIdArray[j].equalsIgnoreCase(duplicateCustIdRemoveArray[i]))
+				{
+					total += orderValueArray[j];
+				}
+				totalAmountArray[i] = total;
+			}
+			
+		}
+
+		
+		//sort
+		
+		for (int i = 0; i < totalAmountArray.length-1; i++)
+		{
+			for (int j = 0; j < totalAmountArray.length-1-i; j++)
+			{
+				if (totalAmountArray[j]<totalAmountArray[j+1])
+				{
+					double temptot = totalAmountArray[j];
+					totalAmountArray[j] = totalAmountArray[j+1];
+					totalAmountArray[j+1] = temptot;
+					
+					
+					String tempCustId = duplicateCustIdRemoveArray[j];
+					duplicateCustIdRemoveArray[j] = duplicateCustIdRemoveArray[j+1];
+					duplicateCustIdRemoveArray[j+1] = tempCustId;
+					
+					String tempName = duplicateNameRemoveArray[j];
+					duplicateNameRemoveArray[j] = duplicateNameRemoveArray[j+1];
+					duplicateNameRemoveArray[j+1] = tempName;
+					
+				}
+			}
+			
+		}
+		
+
+		System.out.println("-----------------------------------------------");
+		System.out.printf("| %-12s | %-15s | %-10s |\n","CustomerId", "Name", "OrderValue");
+		System.out.println("-----------------------------------------------");
+		
+		for (int i = 0; i < duplicateCustIdRemoveArray.length; i++)
+		{
+			System.out.printf("| %-12s | %-15s | %-10.2f |\n",duplicateCustIdRemoveArray[i], duplicateNameRemoveArray[i],totalAmountArray[i]);
+			System.out.println("-----------------------------------------------");
+		}
+		
+	L2:do
+		{
+			System.out.print("Do you want to go back to main menu ? (Y/N) : ");
+			
+			char op = input.next().charAt(0);
+			
+			if (op == 'Y' || op == 'y')
+			{
+				break L1;
+			}else if(op == 'N' || op == 'n'){
+				continue L1;
+				}else{
+					System.out.println("Invalid option/Try again....");
+					//continue L2;
+					}
+		} while (true);
+		
+		} while (true);
+		
+		}
 	public static void updateOrder(){
 		Scanner input = new Scanner(System.in);
 		
@@ -148,6 +347,20 @@ class Example{
 			
 			}else{
 					System.out.println("Enter valid order id...");
+					L2:do{
+									System.out.println("");
+									System.out.print("Do you want to enter valid id again (Y/N) : ");
+									char op = input.next().charAt(0);
+									if (op == 'Y' || op == 'y')
+									{
+										continue L1;
+									}else if(op == 'N' || op == 'n'){
+										break L1;
+									}else{
+										System.out.println("Invalid option/Try again...");
+										continue L2;
+									}
+									}while(true);
 					}
 			
 			
@@ -241,10 +454,7 @@ class Example{
 					System.out.println("Invalid option/Try again....");
 					
 			}
-			
-			
-			
-			
+	
 			
 		} while (true);
 		
@@ -269,7 +479,7 @@ class Example{
 				System.out.println("------------------------------------------------------------------------------------");
 				System.out.printf("| %-8s | %-12s | %-15s | %-8s | %-10s | %-12s |\n","OrderId", "CustomerId", "Name", "Qty", "OrderValue", "Status");
 				System.out.println("------------------------------------------------------------------------------------");
-				System.out.printf("| %-8s | %-12s | %-15s | %-8d | %-10d | %-12s |\n",orderIdArray[index], customerIdArray[index], customerNameArray[index],orderQtyArray[index], orderValueArray[index], status);
+				System.out.printf("| %-8s | %-12s | %-15s | %-8d | %-10.2f | %-12s |\n",orderIdArray[index], customerIdArray[index], customerNameArray[index],orderQtyArray[index], orderValueArray[index], status);
 				System.out.println("------------------------------------------------------------------------------------");
 
 				
@@ -300,9 +510,7 @@ class Example{
 							continue L2;
 							}
 					}while(true);
-				
-				
-				
+
 				
 				}
 			
@@ -328,7 +536,8 @@ class Example{
 		{
 			L2:do
 				{
-					System.out.println("Invalid Customer Id..");
+					System.out.println("\tInvalid Customer Id..");
+					System.out.println();
 					System.out.print("Do you go to homepage (Y/N) :");
 					char op = input.next().charAt(0);
 				
@@ -364,17 +573,18 @@ class Example{
 				{
 			       break L2;
 				}else{
-					System.out.println("Enter quantity again ..");
+					System.out.println("\tEnter quantity again ..");
 					
 					continue L2;
 					}
 		} while (true);
 			
-		int orderValue = totalValue(orderQty);	
+		double orderValue = totalValue(orderQty);	
 		
 		L2:do
 		{
-			System.out.print("Are you confirm order (Y/N) :");
+			System.out.println();
+			System.out.print("\tAre you confirm order (Y/N) :");
 			char op = input.next().charAt(0);
 			
 			if (op == 'Y'|| op == 'y')
@@ -389,7 +599,8 @@ class Example{
 				orderStatusArray[lastIndex] = preparing;
 				orderValueArray[lastIndex] = orderValue;
 				
-				System.out.println("Your order is enter to the system successfully.......");
+				System.out.println();
+				System.out.println("\tYour order is enter to the system successfully.......");
 				
 			}else if(op == 'N' || op == 'n'){
 				//System.out.println("Order declined...");
@@ -401,6 +612,7 @@ class Example{
 					}
 				L3:do
 				{
+					System.out.println();
 					System.out.print("Do you want to place another order (Y/N) :");
 					op = input.next().charAt(0);
 					
@@ -437,13 +649,17 @@ class Example{
 		
 			System.out.println("\t[01] Place order");
 			System.out.println("");
-			System.out.println("\t[02] Search Order");
+			System.out.println("\t[02] Search Best Customer");
 			System.out.println("");
-			System.out.println("\t[03] View Orders");
+			System.out.println("\t[03] Search Order");
 			System.out.println("");
-			System.out.println("\t[04] Update Order");
+			System.out.println("\t[04] View Orders");
 			System.out.println("");
-			System.out.println("\t[05] Exit");
+			System.out.println("\t[05] Search Customer");
+			System.out.println("");
+			System.out.println("\t[06] Update Order");
+			System.out.println("");
+			System.out.println("\t[07] Exit");
 			System.out.println("");
 			
 			System.out.print("Enter an option to continue > ");
@@ -457,17 +673,25 @@ class Example{
 					break;
 				case 2 :
 					clearConsole();
-					searchOrder();
+					searchBestCustomer();
 					break;
 				case 3 :
 					clearConsole();
-					viewOrders();
+					searchOrder();
 					break;
 				case 4 :
 					clearConsole();
-					updateOrder();
+					viewOrders();
 					break;
 				case 5 :
+					clearConsole();
+					searchCustomer();
+					break;
+				case 6 :
+					clearConsole();
+					updateOrder();
+					break;
+				case 7 :
 					exit();
 					break;
 				default :
@@ -478,6 +702,19 @@ class Example{
 			}while(true);
 	
 	}
+	
+	//------------------best customer parts-------------------------------
+	public static boolean search(String [] ar,String custId){
+		for (int i = 0; i < ar.length; i++)
+		{
+			if (ar[i].equalsIgnoreCase(custId))
+			{
+				return true;
+			}
+		}
+		return false;
+		}
+	//----------------update order parts ---------------------------------
 	public static void statusUpdate(int index){
 		Scanner input = new Scanner(System.in);
 	L1:do
@@ -510,7 +747,8 @@ class Example{
 			orderStatusArray[index] = newOrderStatus;
 			
 			System.out.println("");
-			System.out.println("Update order Status Successfull...");
+			System.out.println("\tUpdate order Status Successfull...");
+			System.out.println("");
 			
 			String status = "";
 			if(orderStatusArray[index] == preparing) status = "Preparing";
@@ -518,7 +756,8 @@ class Example{
 			else if(orderStatusArray[index] == cancel) status = "Cancelled";			
 						
 			System.out.println("New Order Status :"+status);
-
+			System.out.println("");
+			
 			break L1;
 			
 		}else{
@@ -533,7 +772,7 @@ class Example{
 		} while (true);
 
 		}
-	
+		
 	public static void quantityUpdate(int index){
 		Scanner input = new Scanner(System.in);
 	L1:do
@@ -560,11 +799,12 @@ class Example{
 			orderValueArray[index] = totalValue(newQty);
 			
 			System.out.println("");
-			System.out.println("Update order Quantity Successfull...");
+			System.out.println("\tUpdate order Quantity Successfull...");
 			
-			
+			System.out.println("");
 			System.out.println("New Order Quantity :"+orderQtyArray[index]);
 			System.out.println("New Order Value :"+orderValueArray[index]);
+			System.out.println("");
 			
 			break L1;
 			
@@ -596,7 +836,7 @@ class Example{
 		{
 			if (orderStatusArray[i] == delivered)
 			{
-				System.out.printf("| %-8s | %-12s | %-15s | %-8d | %-10d |\n",orderIdArray[i], customerIdArray[i], customerNameArray[i],orderQtyArray[i], orderValueArray[i]);
+				System.out.printf("| %-8s | %-12s | %-15s | %-8d | %-10.2f |\n",orderIdArray[i], customerIdArray[i], customerNameArray[i],orderQtyArray[i], orderValueArray[i]);
 				System.out.println("---------------------------------------------------------------------");
 			}
 		}
@@ -619,7 +859,7 @@ class Example{
 		{
 			if (orderStatusArray[i] == preparing) {   
            
-            System.out.printf("| %-8s | %-12s | %-15s | %-8d | %-10d |\n", orderIdArray[i], customerIdArray[i], customerNameArray[i], orderQtyArray[i], orderValueArray[i]);
+            System.out.printf("| %-8s | %-12s | %-15s | %-8d | %-10.2f |\n", orderIdArray[i], customerIdArray[i], customerNameArray[i], orderQtyArray[i], orderValueArray[i]);
             System.out.println("---------------------------------------------------------------------");
         }
     }
@@ -644,7 +884,7 @@ class Example{
 			if (orderStatusArray[i] == cancel)
 			{
 				
-				System.out.printf("| %-8s | %-12s | %-15s | %-8d | %-10d |\n",orderIdArray[i], customerIdArray[i], customerNameArray[i],orderQtyArray[i], orderValueArray[i]);
+				System.out.printf("| %-8s | %-12s | %-15s | %-8d | %-10.2f |\n",orderIdArray[i], customerIdArray[i], customerNameArray[i],orderQtyArray[i], orderValueArray[i]);
 				System.out.println("---------------------------------------------------------------------");
 			}
 		}
@@ -674,8 +914,8 @@ class Example{
 		}
 		
 	//---------place order parts-------------------------
-	public static int totalValue(int orderQty){
-		int total = burgerPrice*orderQty;
+	public static double totalValue(int orderQty){
+		double total = burgerPrice*orderQty;
 		System.out.println("Total Value : "+total);
 		return total;
 		}
@@ -686,7 +926,7 @@ class Example{
 		String [] tempCustomerNameArray = new String [size+1];
 		int [] tempOrderQtyArray = new int [size+1];
 		int [] tempOrderStatusArray = new int[size+1];
-		int [] tempOrderValueArray = new int[size+1];
+		double [] tempOrderValueArray = new double[size+1];
 		
 		for (int i = 0; i < size; i++)
 		{
@@ -727,7 +967,17 @@ class Example{
 		}
 		return true;
 		}
-	
+	public static boolean isCustomerExist(String custId){
+		
+		for (int i = 0; i < customerIdArray.length; i++)
+		{
+			if (custId.equals(customerIdArray[i]) )
+			{
+				return true;
+			}
+		}
+		return false;
+		}
 	public static String generateOrderId(){
 		if(orderIdArray.length<=0){
 			return "B0001";
